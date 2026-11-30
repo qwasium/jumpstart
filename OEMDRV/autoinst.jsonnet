@@ -1,7 +1,19 @@
+// There are included also helpers to search this hardware tree. To see helpers check
+// "/usr/share/agama-cli/agama.libsonnet"
+local agama = import 'hw.libsonnet';
+
+// Find the biggest disk which is suitable for installing the system.
+local findBiggestDisk(disks) =
+  local sizedDisks = std.filter(function(d) std.objectHas(d, 'size'), disks);
+  local sorted = std.sort(sizedDisks, function(x) -x.size);
+  sorted[0].logicalname;
+
+// Find how much physical memory system has.
+local memory = agama.findByID(agama.lshw, 'memory').size;
 
 {
   "product": {
-    "id": "<MICROOS_PRODUCT_ID>"
+    "id": "MicroOS"
   },
 
   "hostname": {
@@ -34,16 +46,17 @@
     ]
   },
 
-  "storage": {
-    "drives": [
+  storage: {
+    boot: {
+      configure: true,
+      device: 'boot',
+    },
+    drives: [
       {
-        "partitions": [
-          {
-            "generate": "default"
-          }
-        ]
-      }
-    ]
+        search: findBiggestDisk(agama.selectByClass(agama.lshw, 'disk')),
+        alias: 'boot',
+      },
+    ],
   },
 
   "network": {
