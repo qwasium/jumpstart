@@ -13,16 +13,25 @@ The chain works as:
 5. After installation, it reboots.
 6. On the first boot,
 
-If you are installing on a physical server, creating a USB stick with partitions for each step will be easy.
+If you are installing on...
 
-If you are installing on a VM, creating an iso file and attaching it to the VM will be easy.
+- a **physical server** -> creating a USB stick with partitions for each step will be easy.
+- a **VM** -> creating an iso file and attaching it to the VM will be easy.
 
 Of course, you can do it differently such as hosting it on a HTTP server locally and pointing to it. RTFM for other usess.
 
-1. Edit `OEMDRV/autoinst.jsonnet` for agama installer automation.
+1. Edit `OEMDRV/autoinst.jsonnet`(agama installer).
 2. Create iso file or a patition on media named `OEMDRV`.
 3. Copy and paste the `autoinst.jsonnet`.
-4. 
+
+
+### ISO files (VM)
+
+Use `mkisofs` or `genisoimage`.
+
+```bash
+
+```
 
 ## Code Tree
 
