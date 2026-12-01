@@ -9,22 +9,23 @@ local findBiggestDisk(disks) =
   sorted[0].logicalname;
 
 // Find how much physical memory system has.
-local memory = agama.findByID(agama.lshw, 'memory').size;
+//local memory = agama.findByID(agama.lshw, 'memory').size;
 
 {
   "product": {
     "id": "MicroOS"
   },
 
-  "hostname": {
-    "static": "<HOSTNAME>"
-  },
+  //"hostname": {
+  //  "static": "<HOSTNAME>"
+  //},
 
   "user": {
     "userName": "<USER1>",
     "fullName": "<USER1_FULL_NAME>",
-    "hashedPassword": true,
-    "password": "<USER1_SHA512_PASSWORD_HASH>",
+    //"hashedPassword": true,
+    //"password": "<USER1_SHA512_PASSWORD_HASH>",
+    "password": <USER1_PASSWORD>,
     "sshPublicKey": "<USER1_SSH_PUBLIC_KEY>"
   },
 
@@ -80,6 +81,6 @@ local memory = agama.findByID(agama.lshw, 'memory').size;
   },
 
   "bootloader": {
-    "timeout": 5
+    "timeout": 15
   }
 }
