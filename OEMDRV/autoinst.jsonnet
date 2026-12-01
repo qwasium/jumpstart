@@ -23,8 +23,6 @@ local findBiggestDisk(disks) =
   "user": {
     "userName": "<USER1>",
     "fullName": "<USER1_FULL_NAME>",
-    // Run "openssl passwd -6" to generate SHA512 of password
-    // For available hash algorithms: "mkpasswd --method=help"
     //"hashedPassword": true,
     //"password": "<USER1_PASSWORD_HASH>",
     "password": <USER1_PASSWORD>,
@@ -67,7 +65,7 @@ local findBiggestDisk(disks) =
   "network": {
     "connections": [
       {
-        "id": "LAN",
+        "id": "DMZ",
         "macAddress": "<NETWORK_MAC_ADDRESS>",
         "method4": "manual",
         //"method6": "auto",
@@ -78,6 +76,17 @@ local findBiggestDisk(disks) =
         "nameservers": [
           "<DNS_SERVER_1>",
           "<DNS_SERVER_2>"
+        ],
+        "autoconnect": true,
+        "persistent": true
+      },
+      {
+        "id": "MGMT",
+        "macAddress": "<NETWORK_MAC_ADDRESS>",
+        "method4": "manual",
+        //"method6": "auto",
+        "addresses": [
+          "<IP_ADDRESS>/<PREFIX>"
         ],
         "autoconnect": true,
         "persistent": true
