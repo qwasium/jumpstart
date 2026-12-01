@@ -30,8 +30,8 @@ local findBiggestDisk(disks) =
   },
 
   "localization": {
-    "locale": "en_US.UTF-8",
-    "keymap": "us",
+    "language": "en_US.UTF-8",
+    "keyboard": "us",
     "timezone": "Asia/Tokyo"
   },
 
