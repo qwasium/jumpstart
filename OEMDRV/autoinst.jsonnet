@@ -43,7 +43,8 @@ local findBiggestDisk(disks) =
       "tmux",
       "vim",
       "curl",
-      "git"
+      "git",
+      "NetworkManagerTUI"
     ]
   },
 
