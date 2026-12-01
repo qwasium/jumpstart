@@ -66,6 +66,7 @@ local findBiggestDisk(disks) =
         "id": "LAN",
         "macAddress": "<NETWORK_MAC_ADDRESS>",
         "method4": "manual",
+        //"method6": "auto",
         "addresses": [
           "<IP_ADDRESS>/<PREFIX>"
         ],
