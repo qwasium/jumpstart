@@ -36,3 +36,9 @@ Use `mkisofs` or `genisoimage`.
 ## Code Tree
 
 - `OEMDRV/autoinst.jsonnet`: Agama installer automation
+- `combustion/`: Combustion first boot configuration
+  - `script`
+  - `ssh/10-default.conf`
+  - `firewalld/`
+    - `dmz.xml`
+    - `mgmt.xml`
