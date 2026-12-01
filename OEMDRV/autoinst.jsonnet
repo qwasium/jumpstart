@@ -29,7 +29,7 @@ local findBiggestDisk(disks) =
     "sshPublicKey": "<USER1_SSH_PUBLIC_KEY>"
   },
 
-  "l10n": {
+  "localization": {
     "locale": "en_US.UTF-8",
     "keymap": "us",
     "timezone": "Asia/Tokyo"
