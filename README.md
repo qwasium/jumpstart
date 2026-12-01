@@ -2,9 +2,22 @@
 
 Automation for jump server deployment with OpenSUSE MicroOS and Podman.
 
+## Code Tree
+
+- `OEMDRV/autoinst.jsonnet`: Agama installer automation
+- `combustion/`: Combustion first boot configuration
+  - `script`
+  - `ssh/10-default.conf`
+  - `firewalld/`
+    - `dmz.xml`
+    - `mgmt.xml`
+
+
 ## Quick start
 
-The chain works as:
+Before jumping in, understand how this works.
+
+### How the chain works
 
 1. Agama installer boots.
 2. Agama installer looks for a media named `OEMDRV`
@@ -15,32 +28,45 @@ The chain works as:
 7. If `combustion` exists, it looks for a file named `script`.
 8. `script` is ran as a bash scpipt.
 
-If you are installing on...
+### What to do
 
-- a **physical server** -> creating a USB stick with partitions for each step will be easy.
-- a **VM** -> creating an iso file and attaching it to the VM will be easy.
+1. Git clone this repo.
+2. Edit all the files in this repo.
+3. Create 2 media, attach it to machine with internet connection and start agama installer.
 
-Of course, you can do it differently such as hosting it on a HTTP server locally and pointing to it. RTFM for other usess.
+The 2 medias to prepare are:
 
-1. Edit `OEMDRV/autoinst.jsonnet`(agama installer).
-2. Create iso file or a patition on media named `OEMDRV`.
-3. Copy and paste the `autoinst.jsonnet`.
+- `OEMDRV`: for Agama installer
+- `combustion`: for Combustion
 
+As for the type of media, if you are installing on...
 
-### ISO files (VM)
+- a **physical server** -> create a USB stick with 2 partitions or use 2 USB sticks
+- a **VM** -> create 2 iso files and attach it to VM
+
+Of course, you can do it differently such as hosting the config file on a HTTP server locally and pointing to it(RTFM).
+
+#### TIP: How to generate password hash (Agama user creation)
+
+When creating user, you can use a password hash instead of hardcoding the password ([docs](https://agama-project.github.io/docs/user/reference/profile/users)).
+
+For available hash algorithms: 
+
+```bash
+mkpasswd --method=help
+```
+
+To generate hash without leaving password in shell history:
+
+```bash
+# will prompt password when ran
+openssl passwd -6 # SHA512
+```
+
+#### TIP: How to generate ISO file (VM install)
 
 Use `mkisofs` or `genisoimage`.
 
 ```bash
 
 ```
-
-## Code Tree
-
-- `OEMDRV/autoinst.jsonnet`: Agama installer automation
-- `combustion/`: Combustion first boot configuration
-  - `script`
-  - `ssh/10-default.conf`
-  - `firewalld/`
-    - `dmz.xml`
-    - `mgmt.xml`
