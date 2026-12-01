@@ -23,8 +23,10 @@ local findBiggestDisk(disks) =
   "user": {
     "userName": "<USER1>",
     "fullName": "<USER1_FULL_NAME>",
+    // Run "openssl passwd -6" to generate SHA512 of password
+    // For available hash algorithms: "mkpasswd --method=help"
     //"hashedPassword": true,
-    //"password": "<USER1_SHA512_PASSWORD_HASH>",
+    //"password": "<USER1_PASSWORD_HASH>",
     "password": <USER1_PASSWORD>,
     "sshPublicKey": "<USER1_SSH_PUBLIC_KEY>"
   },
