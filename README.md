@@ -7,11 +7,13 @@ Automation for jump server deployment with OpenSUSE MicroOS and Podman.
 The chain works as:
 
 1. Agama installer boots.
-2. Agama installer looks for media named `OEMDRV`
+2. Agama installer looks for a media named `OEMDRV`
 3. If `OEMDRV` exists it looks for a file named `autoinst.json` or `autoinst.jsonnet`.
 4. If it exists, it installs the OS as configured in `autoinst.json(net)`.
 5. After installation, it reboots.
-6. On the first boot,
+6. On the first boot, the installed OS looks for a media named `combustion`.
+7. If `combustion` exists, it looks for a file named `script`.
+8. `script` is ran as a bash scpipt.
 
 If you are installing on...
 
