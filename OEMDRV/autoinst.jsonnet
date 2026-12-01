@@ -46,6 +46,7 @@ local findBiggestDisk(disks) =
       "vim",
       "curl",
       "git",
+      "podman",
       "NetworkManagerTUI"
     ]
   },
