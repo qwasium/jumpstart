@@ -1,0 +1,19 @@
+# One transaction; leave firewalld and other tables untouched.
+table inet jumpstart
+flush table inet jumpstart
+table inet jumpstart {
+  chain tenant {
+    meta nfproto ipv6 reject
+    fib daddr type local reject
+    oifname "{{ network.mgmt }}" reject
+    ip daddr { {{ network.denied | join(', ') }} } reject
+  }
+  chain output {
+    type filter hook output priority -10; policy accept;
+{% for name, account in ansible_facts.getent_passwd | dictsort %}
+{% if name.startswith('jump-') and account[3] == 'Jumpstart managed' %}
+    meta skuid {{ account[1] }} jump tenant
+{% endif %}
+{% endfor %}
+  }
+}

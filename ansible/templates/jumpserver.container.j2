@@ -1,0 +1,26 @@
+[Unit]
+Description=Jumpserver for {{ jump_user }}
+
+[Container]
+ContainerName=jumpserver
+Image={{ jump_image }}
+AutoUpdate=registry
+Network=pasta:-4,-i,{{ network.dmz }},--outbound-if4,{{ network.dmz }},-t,none,-u,none,-T,none,-U,none
+AddDevice=/dev/net/tun
+AddCapability=NET_ADMIN
+Environment=JUMP_USER={{ jump_user }}
+Environment=TAILSCALE={{ vpn.tailscale_enabled | ternary('yes', 'no') }}
+Environment=OPENVPN={{ vpn.openvpn_enabled | ternary('yes', 'no') }}
+Volume=%h/config:/config:ro,Z
+Volume=%h/state:/state:Z
+Volume=%h/data:/home/{{ jump_user }}:Z
+Tmpfs=/run:rw,exec
+NoNewPrivileges=true
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=300
+
+[Install]
+WantedBy=default.target

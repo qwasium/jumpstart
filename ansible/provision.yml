@@ -1,0 +1,61 @@
+- name: Reconcile one jumpserver
+  hosts: jumpservers
+  become: true
+  gather_facts: false
+  vars:
+    account: "jump-{{ jump_user }}"
+    home: "/home/{{ account }}"
+    inputs: "{{ playbook_dir }}/users/{{ jump_user }}"
+  tasks:
+    - name: Require one target and a portable login name
+      ansible.builtin.assert:
+        that:
+          - ansible_play_hosts_all | length == 1
+          - jump_user is defined and jump_user is match('^[a-z][a-z0-9_-]{0,25}$')
+          - jump_image is match('^ghcr\.io/[a-z0-9._/-]+:[a-zA-Z0-9._-]+$')
+
+    - name: Read user settings
+      ansible.builtin.include_vars:
+        file: "{{ inputs }}/vars.yml"
+        name: vpn
+
+    - name: Require VPN access and public keys
+      ansible.builtin.assert:
+        that:
+          - vpn.tailscale_enabled is boolean
+          - vpn.openvpn_enabled is boolean
+          - vpn.tailscale_enabled or vpn.openvpn_enabled
+          - lookup('file', inputs + '/authorized_keys') | trim | length > 0
+
+    - name: Require a Vault-encrypted OpenVPN profile
+      ansible.builtin.command:
+        argv: [grep, -q, '^\$ANSIBLE_VAULT;', "{{ inputs }}/client.ovpn"]
+        expand_argument_vars: false
+      delegate_to: localhost
+      become: false
+      changed_when: false
+      when: vpn.openvpn_enabled
+
+    - ansible.builtin.import_tasks: tasks/preflight.yml
+    - ansible.builtin.import_tasks: tasks/account.yml
+    - ansible.builtin.import_tasks: tasks/firewall.yml
+    - ansible.builtin.import_tasks: tasks/config.yml
+
+    - name: Enable boot without a login
+      ansible.builtin.command: "loginctl enable-linger {{ account }}"
+      args:
+        creates: "/var/lib/systemd/linger/{{ account }}"
+
+    - name: Ensure user manager is running
+      ansible.builtin.systemd_service:
+        name: "user@{{ uid }}.service"
+        state: started
+
+    - name: Run rootless Podman as the service account
+      become_user: "{{ account }}"
+      environment:
+        HOME: "{{ home }}"
+        XDG_RUNTIME_DIR: "/run/user/{{ uid }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path=/run/user/{{ uid }}/bus"
+      block:
+        - ansible.builtin.import_tasks: tasks/runtime.yml

@@ -1,0 +1,24 @@
+- name: Verify host tools and services
+  ansible.builtin.shell: |
+    set -eu
+    for tool in pasta podman newuidmap newgidmap nft nmcli loginctl useradd setfacl; do
+      command -v "$tool"
+    done
+    test -c /dev/net/tun
+    test -x /usr/lib/systemd/system-generators/podman-system-generator
+    systemctl is-active --quiet firewalld
+    useradd --help | grep -q add-subids-for-system
+  changed_when: false
+
+- name: Resolve active NetworkManager profiles and check zones
+  ansible.builtin.script:
+    cmd: >-
+      files/network.py {{ jump_dmz_connection | default('DMZ') | quote }}
+      {{ jump_mgmt_connection | default('MGMT') | quote }}
+    executable: /usr/bin/python3
+  register: discovery
+  changed_when: false
+
+- name: Save validated network configuration
+  ansible.builtin.set_fact:
+    network: "{{ discovery.stdout | from_json }}"

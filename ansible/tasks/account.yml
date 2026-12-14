@@ -1,0 +1,68 @@
+- name: Look up existing account
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ account }}"
+    fail_key: false
+
+- name: Ensure shadow can allocate subordinate IDs on a fresh host
+  ansible.builtin.copy:
+    dest: "/etc/{{ item }}"
+    content: ''
+    force: false
+    mode: '0644'
+  loop: [subuid, subgid]
+
+- name: Allocate a locked system user with subordinate IDs
+  ansible.builtin.command:
+    argv:
+      - useradd
+      - --system
+      - --add-subids-for-system
+      - --user-group
+      - --create-home
+      - --home-dir
+      - "{{ home }}"
+      - --shell
+      - /usr/sbin/nologin
+      - --comment
+      - Jumpstart managed
+      - "{{ account }}"
+  when: ansible_facts.getent_passwd[account] is none
+
+- name: Read allocated identity
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ account }}"
+
+- name: Refuse to adopt existing accounts
+  ansible.builtin.assert:
+    that:
+      - ansible_facts.getent_passwd[account][3:] == ['Jumpstart managed', home, '/usr/sbin/nologin']
+
+- name: Save system UID
+  ansible.builtin.set_fact:
+    uid: "{{ ansible_facts.getent_passwd[account][1] }}"
+
+- name: Verify local account and subordinate allocations
+  ansible.builtin.shell: |
+    set -eu
+    getent -s files passwd {{ account }} | grep -q '^{{ account }}:x:{{ uid }}:'
+    for file in /etc/subuid /etc/subgid; do
+      awk -F: '$1 == "{{ account }}" && $3 >= 65536 {found=1} END {exit !found}' "$file"
+    done
+  changed_when: false
+
+- name: Create user manager drop-in directory
+  ansible.builtin.file:
+    path: "/etc/systemd/system/user@{{ uid }}.service.d"
+    state: directory
+    mode: '0755'
+
+- name: Require egress policy before the user manager starts
+  ansible.builtin.copy:
+    dest: "/etc/systemd/system/user@{{ uid }}.service.d/jumpstart.conf"
+    mode: '0644'
+    content: |
+      [Unit]
+      Requires=jumpstart-firewall.service
+      After=jumpstart-firewall.service

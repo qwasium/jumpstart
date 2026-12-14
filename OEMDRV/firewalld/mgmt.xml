@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<zone>
+  <short>mgmt</short>
+  <description>Management network</description>
+  <rule family="ipv4">
+    <source address="MGMT_NETWORK_CIDR"/>
+    <port port="SSH_PORT" protocol="tcp"/>
+    <accept/>
+  </rule>
+</zone>

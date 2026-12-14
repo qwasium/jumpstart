@@ -1,0 +1,7 @@
+- name: Prepare a MicroOS jumpserver
+  hosts: jumpservers
+  become: true
+  gather_facts: false
+  tasks:
+    - ansible.builtin.import_tasks: tasks/preflight.yml
+    - ansible.builtin.import_tasks: tasks/firewall.yml

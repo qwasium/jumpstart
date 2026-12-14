@@ -1,0 +1,51 @@
+- name: Enumerate local managed accounts
+  ansible.builtin.getent:
+    database: passwd
+    service: files
+
+- name: Render dedicated output table
+  ansible.builtin.template:
+    src: jumpstart.nft.j2
+    dest: /etc/jumpstart.nft
+    mode: '0600'
+    validate: nft -c -f %s
+  register: rules
+
+- name: Resolve nft executable
+  ansible.builtin.shell: command -v nft
+  register: nft_path
+  changed_when: false
+
+- name: Install independent firewall loader
+  ansible.builtin.copy:
+    dest: /etc/systemd/system/jumpstart-firewall.service
+    mode: '0644'
+    content: |
+      [Unit]
+      Description=Jumpstart rootless egress policy
+      After=firewalld.service
+      Wants=firewalld.service
+      [Service]
+      Type=oneshot
+      RemainAfterExit=yes
+      ExecStart={{ nft_path.stdout }} -f /etc/jumpstart.nft
+      [Install]
+      WantedBy=multi-user.target
+  register: loader
+
+- name: Check live table
+  ansible.builtin.command: nft list table inet jumpstart
+  changed_when: false
+  failed_when: false
+  register: live
+
+- name: Load policy before starting rootless services
+  ansible.builtin.systemd_service:
+    name: jumpstart-firewall.service
+    daemon_reload: true
+    enabled: true
+    state: started
+
+- name: Refresh rules atomically without restarting dependent user managers
+  ansible.builtin.command: nft -f /etc/jumpstart.nft
+  changed_when: rules.changed or loader.changed or live.rc != 0

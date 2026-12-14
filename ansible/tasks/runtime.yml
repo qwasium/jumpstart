@@ -1,0 +1,80 @@
+- name: Reconcile generated service
+  ansible.builtin.systemd_service:
+    scope: user
+    daemon_reload: true
+    name: jumpserver.service
+    state: "{{ 'restarted' if quadlet.changed or ssh_policy.changed or profile.changed else 'started' }}"
+
+- name: Enable registry updates
+  ansible.builtin.systemd_service:
+    scope: user
+    name: podman-auto-update.timer
+    enabled: true
+    state: started
+
+- name: Wait for the SSH supervisor
+  ansible.builtin.command: podman exec jumpserver s6-svstat -o up /run/services/ssh
+  register: ssh_status
+  until: ssh_status.stdout == 'true'
+  retries: 15
+  delay: 2
+  changed_when: false
+
+- name: Configure Tailscale
+  when: vpn.tailscale_enabled
+  block:
+    - name: Query persisted backend state
+      ansible.builtin.command: podman exec jumpserver tailscale --socket=/run/tailscaled.sock status --json
+      register: backend
+      until: backend.rc == 0 and (backend.stdout | from_json).BackendState not in ['NoState', 'Starting']
+      retries: 20
+      delay: 2
+      changed_when: false
+      no_log: true
+
+    - name: Enroll a node requiring login
+      when: (backend.stdout | from_json).BackendState == 'NeedsLogin'
+      block:
+        - name: Request one-time auth key
+          ansible.builtin.pause:
+            prompt: "Tailscale auth key for {{ account }}"
+            echo: false
+          register: enrollment
+          no_log: true
+
+        - name: Enroll without passing the key in command arguments
+          ansible.builtin.command:
+            argv:
+              - podman
+              - exec
+              - -i
+              - jumpserver
+              - sh
+              - -ec
+              - |
+                umask 077
+                trap 'rm -f /run/enrollment' EXIT
+                cat > /run/enrollment
+                tailscale --socket=/run/tailscaled.sock up \
+                  --auth-key=file:/run/enrollment --hostname={{ account }} \
+                  --accept-routes=false --accept-dns=false --netfilter-mode=off --timeout=60s
+            stdin: "{{ enrollment.user_input }}"
+          no_log: true
+
+    - name: Verify Tailscale connectivity
+      ansible.builtin.command: podman exec jumpserver tailscale --socket=/run/tailscaled.sock status --json
+      register: connected
+      until: connected.rc == 0 and (connected.stdout | from_json).BackendState == 'Running'
+      retries: 15
+      delay: 2
+      changed_when: false
+      no_log: true
+
+- name: Wait for OpenVPN tunnel address
+  ansible.builtin.command: podman exec jumpserver ip -4 -o address show dev tun0
+  register: tunnel
+  until: tunnel.rc == 0 and 'inet ' in tunnel.stdout
+  changed_when: false
+  retries: 30
+  delay: 2
+  when: vpn.openvpn_enabled

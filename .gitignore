@@ -1,0 +1,7 @@
+*.iso
+*.ovpn
+ansible/inventory.yml
+ansible/users/
+*.retry
+*.vault
+__pycache__/

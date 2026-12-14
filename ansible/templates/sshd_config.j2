@@ -1,0 +1,13 @@
+Port 22
+HostKey /state/host_key
+AuthorizedKeysFile /config/authorized_keys
+AllowUsers {{ jump_user }}
+PermitRootLogin no
+AuthenticationMethods publickey
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+AllowTcpForwarding local
+AllowStreamLocalForwarding local
+AllowAgentForwarding yes
+X11Forwarding no
+Subsystem sftp internal-sftp

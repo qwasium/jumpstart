@@ -25,7 +25,7 @@ local findBiggestDisk(disks) =
     "fullName": "<USER1_FULL_NAME>",
     //"hashedPassword": true,
     //"password": "<USER1_PASSWORD_HASH>",
-    "password": <USER1_PASSWORD>,
+    "password": "<USER1_PASSWORD>",
     "sshPublicKey": "<USER1_SSH_PUBLIC_KEY>"
   },
 
@@ -44,8 +44,18 @@ local findBiggestDisk(disks) =
       "vim",
       "curl",
       "git",
+      "python3",
+      "acl",
+      "passt",
+      "shadow",
+      "shadow-pw-mgmt",
+      "nftables",
+      "sudo",
+      "openssh-server",
+      // "pciutils",
+      "firewalld",
       "podman",
-      "NetworkManagerTUI"
+      "NetworkManager-tui",
     ]
   },
 
@@ -66,13 +76,11 @@ local findBiggestDisk(disks) =
     "connections": [
       {
         "id": "DMZ",
-        "macAddress": "<NETWORK_MAC_ADDRESS>",
+        "macAddress": "<DMZ_MAC_ADDRESS>",
         "method4": "manual",
-        //"method6": "auto",
-        "addresses": [
-          "<IP_ADDRESS>/<PREFIX>"
-        ],
-        "gateway4": "<GATEWAY_IP>",
+        "method6": "disabled",
+        "addresses": ["<DMZ_IP_ADDRESS>/<PREFIX>"],
+        "gateway4": "<DMZ_GATEWAY_IP>",
         "nameservers": [
           "<DNS_SERVER_1>",
           "<DNS_SERVER_2>"
@@ -82,12 +90,10 @@ local findBiggestDisk(disks) =
       },
       {
         "id": "MGMT",
-        "macAddress": "<NETWORK_MAC_ADDRESS>",
+        "macAddress": "<MGMT_MAC_ADDRESS>",
         "method4": "manual",
-        //"method6": "auto",
-        "addresses": [
-          "<IP_ADDRESS>/<PREFIX>"
-        ],
+        "method6": "disabled",
+        "addresses": ["<MGMT_IP_ADDRESS>/<PREFIX>"],
         "autoconnect": true,
         "persistent": true
       }
@@ -96,5 +102,67 @@ local findBiggestDisk(disks) =
 
   "bootloader": {
     "timeout": 15
+  },
+
+  files: [
+    {
+      destination: "/etc/sysctl.d/90-jumpserver.conf",
+      url: "label://OEMDRV/sysctl/90-jumpserver.conf",
+      permissions: "0644",
+      user: "root",
+      group: "root",
+    },
+    {
+      destination: "/etc/firewalld/zones/dmz.xml",
+      url: "label://OEMDRV/firewalld/dmz.xml",
+      permissions: "0644",
+      user: "root",
+      group: "root",
+    },
+    {
+      destination: "/etc/firewalld/zones/mgmt.xml",
+      url: "label://OEMDRV/firewalld/mgmt.xml",
+      permissions: "0644",
+      user: "root",
+      group: "root",
+    },
+    {
+      destination: "/etc/ssh/sshd_config.d/10-default.conf",
+      url: "label://OEMDRV/ssh/10-default.conf",
+      permissions: "0600",
+      user: "root",
+      group: "root",
+    },
+  ],
+
+  scripts: {
+    post: [
+      {
+        name: "firewall-zones-and-services",
+        chroot: true,
+        content: |||
+          #!/bin/bash
+          set -eu
+          exec > /var/log/agama-post-script.log 2>&1
+          set -x
+
+          firewall-offline-cmd --set-default-zone=drop
+          firewall-offline-cmd --check-config
+
+          nm_zone() {
+            f="/etc/NetworkManager/system-connections/$1.nmconnection"
+            [ -f "$f" ] || { echo "no profile $1" >&2; exit 1; }
+            sed -i '/^zone=/d' "$f"
+            sed -i "/^\[connection\]/a zone=$2" "$f"
+          }
+          nm_zone DMZ      dmz
+          nm_zone MGMT     mgmt
+
+          systemctl enable firewalld.service sshd.service
+        |||,
+      },
+    ],
   }
 }
+
+// vim: set rnu ts=2 sw=2 sts=2 et :

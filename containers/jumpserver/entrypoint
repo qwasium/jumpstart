@@ -1,0 +1,43 @@
+#!/bin/sh
+set -eu
+
+# Apply before starting any listener. Keep the guard on reconnect and when
+# both VPNs are down; no dependence on dynamic tunnel IP addresses.
+nft -f - <<'EOF'
+table inet jumpstart {
+  chain input {
+    type filter hook input priority -10; policy accept;
+    tcp dport 22 iifname != { "tailscale0", "tun0" } drop
+  }
+}
+EOF
+
+if ! id -u "$JUMP_USER" >/dev/null 2>&1; then
+    adduser -D -H -u 1000 -s /bin/sh "$JUMP_USER"
+fi
+test "$(id -u "$JUMP_USER")" = 1000
+# Invalid password hash, but not a locked account (OpenSSH checks this).
+echo "$JUMP_USER:*" | chpasswd -e
+chown 1000:1000 "/home/$JUMP_USER"
+chmod 700 "/home/$JUMP_USER"
+mkdir -p /run/sshd /run/services /state/tailscale
+chmod 700 /state /state/tailscale
+if [ ! -f /state/host_key ]; then
+    ssh-keygen -q -t ed25519 -N '' -f /state/host_key
+fi
+/usr/sbin/sshd -t -f /config/sshd_config
+
+service() {
+    mkdir "/run/services/$1"
+    printf '#!/bin/sh\nexec %s\n' "$2" > "/run/services/$1/run"
+    chmod 755 "/run/services/$1/run"
+}
+
+if [ "$TAILSCALE" = yes ]; then
+    service tailscale 'tailscaled --state=/state/tailscale/tailscaled.state --socket=/run/tailscaled.sock'
+fi
+if [ "$OPENVPN" = yes ]; then
+    service openvpn 'openvpn --config /config/client.ovpn --dev tun0 --route-nopull --resolv-retry infinite --auth-retry nointeract --ping 10 --ping-restart 60'
+fi
+service ssh '/usr/sbin/sshd -D -e -f /config/sshd_config'
+exec s6-svscan /run/services

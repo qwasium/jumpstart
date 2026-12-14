@@ -1,0 +1,5 @@
+FROM docker.io/library/alpine:3.23
+RUN apk add --no-cache ca-certificates openssh openssh-sftp-server \
+    openvpn tailscale nftables s6
+COPY --chmod=755 entrypoint /usr/local/bin/jumpstart
+ENTRYPOINT ["/usr/local/bin/jumpstart"]

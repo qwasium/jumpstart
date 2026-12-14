@@ -1,0 +1,53 @@
+- name: Prepare private directories
+  ansible.builtin.file:
+    path: "{{ home }}{{ item }}"
+    state: directory
+    owner: "{{ account }}"
+    group: "{{ account }}"
+    mode: "{{ '0755' if item == '/config' else '0700' }}"
+  loop: ['', '/config', '/state', '/.config/containers/systemd']
+
+- name: Create persistent shell home without resetting mapped ownership
+  ansible.builtin.command: "install -d -m 0700 -o {{ account }} -g {{ account }} {{ home }}/data"
+  args:
+    creates: "{{ home }}/data"
+
+- name: Replace the complete authorized key set
+  ansible.builtin.copy:
+    src: "{{ inputs }}/authorized_keys"
+    dest: "{{ home }}/config/authorized_keys"
+    owner: "{{ account }}"
+    mode: '0644'
+
+- name: Decrypt OpenVPN profile into the service account
+  ansible.builtin.copy:
+    src: "{{ inputs }}/client.ovpn"
+    dest: "{{ home }}/config/client.ovpn"
+    owner: "{{ account }}"
+    mode: '0600'
+  no_log: true
+  diff: false
+  register: profile
+  when: vpn.openvpn_enabled
+
+- name: Remove disabled profile
+  ansible.builtin.file:
+    path: "{{ home }}/config/client.ovpn"
+    state: absent
+  when: not vpn.openvpn_enabled
+
+- name: Install SSH policy
+  ansible.builtin.template:
+    src: sshd_config.j2
+    dest: "{{ home }}/config/sshd_config"
+    owner: "{{ account }}"
+    mode: '0600'
+  register: ssh_policy
+
+- name: Install rootless Quadlet
+  ansible.builtin.template:
+    src: jumpserver.container.j2
+    dest: "{{ home }}/.config/containers/systemd/jumpserver.container"
+    owner: "{{ account }}"
+    mode: '0600'
+  register: quadlet
