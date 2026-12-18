@@ -60,16 +60,29 @@ local findBiggestDisk(disks) =
   },
 
   storage: {
-    boot: {
-      configure: true,
-      device: 'boot',
-    },
     drives: [
       {
-        search: findBiggestDisk(agama.selectByClass(agama.lshw, 'disk')),
-        alias: 'boot',
+        search: {
+          condition: { name: findBiggestDisk(agama.selectByClass(agama.lshw, 'disk')) },
+          ifNotFound: 'error',
+        },
+        alias: 'biggest',
+        partitions: [
+          // wipe every existing partition on the disk
+          { search: '*', delete: true },
+          {
+            filesystem: {
+              path: '/',
+              reuseIfPossible: false,
+            },
+          },
+        ],
       },
     ],
+    boot: {
+      configure: true,
+      device: 'biggest',
+    },
   },
 
   "network": {
