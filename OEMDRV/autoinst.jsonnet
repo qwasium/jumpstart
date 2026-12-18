@@ -36,26 +36,15 @@ local findBiggestDisk(disks) =
   },
 
   "software": {
-    "patterns": [
-      "minimal_base"
-    ],
     "packages": [
-      "tmux",
-      "vim",
-      "curl",
-      "git",
-      "python3",
       "acl",
-      "passt",
-      "shadow",
-      "shadow-pw-mgmt",
-      "nftables",
-      "sudo",
-      "openssh-server",
-      // "pciutils",
       "firewalld",
       "podman",
-      "NetworkManager-tui",
+      "vim",
+      "curl",
+      "tmux",
+      "git",
+      "NetworkManager-tui"
     ]
   },
 
