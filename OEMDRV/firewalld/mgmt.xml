@@ -2,6 +2,8 @@
 <zone>
   <short>mgmt</short>
   <description>Management network</description>
+  <!-- EDIT: use the administrator's source network (e.g. 192.168.10.0/24)
+       and TCP port (e.g. 2222). Match both values in ssh/10-default.conf. -->
   <rule family="ipv4">
     <source address="MGMT_NETWORK_CIDR"/>
     <port port="SSH_PORT" protocol="tcp"/>

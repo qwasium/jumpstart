@@ -1,2 +1,6 @@
+# Copy to users/<username>/vars.yml. The directory name sets the SSH login.
+# EDIT: enable at least one VPN. Use true or false without quotes.
+# Tailscale prompts for a one-time key if needed. Do not put it here.
 tailscale_enabled: true
+# If true, put a Vault-encrypted client.ovpn alongside this file.
 openvpn_enabled: false

@@ -16,19 +16,25 @@ local findBiggestDisk(disks) =
     "id": "MicroOS"
   },
 
+  // Optional: uncomment this block to set the host's own DNS name.
   //"hostname": {
   //  "static": "<HOSTNAME>"
   //},
 
+  // EDIT: host administrator, not a container user. Use the same login in
+  // ssh/10-default.conf and as ansible_user in your Ansible inventory.
   "user": {
     "userName": "<USER1>",
     "fullName": "<USER1_FULL_NAME>",
+    // Choose one: enable both hash lines and remove the plain password
+    // line, or keep the plain password line. Paste a public key only.
     //"hashedPassword": true,
     //"password": "<USER1_PASSWORD_HASH>",
     "password": "<USER1_PASSWORD>",
     "sshPublicKey": "<USER1_SSH_PUBLIC_KEY>"
   },
 
+  // Optional: adjust the host language, console keyboard and timezone.
   "localization": {
     "language": "en_US.UTF-8",
     "keyboard": "us",
@@ -74,6 +80,8 @@ local findBiggestDisk(disks) =
     },
   },
 
+  // EDIT: match each network to its own NIC MAC and static address.
+  // If renaming a connection, update nm_zone below and the Ansible inventory.
   "network": {
     "connections": [
       {
@@ -81,6 +89,7 @@ local findBiggestDisk(disks) =
         "macAddress": "<DMZ_MAC_ADDRESS>",
         "method4": "manual",
         "method6": "disabled",
+        // Example: 192.168.20.10/24. Use a gateway and DNS reachable via DMZ.
         "addresses": ["<DMZ_IP_ADDRESS>/<PREFIX>"],
         "gateway4": "<DMZ_GATEWAY_IP>",
         "nameservers": [
@@ -95,6 +104,7 @@ local findBiggestDisk(disks) =
         "macAddress": "<MGMT_MAC_ADDRESS>",
         "method4": "manual",
         "method6": "disabled",
+        // Example: 192.168.10.10/24. Use just the IP for ansible_host.
         "addresses": ["<MGMT_IP_ADDRESS>/<PREFIX>"],
         "autoconnect": true,
         "persistent": true

@@ -1,11 +1,14 @@
+# Copy to inventory.yml. Keep the jumpservers group; the playbooks target it.
 all:
   children:
     jumpservers:
       hosts:
-        jump01:
-          ansible_host: 192.0.2.10
-          ansible_user: installer
-          ansible_port: 22
+        jump01:  # Local alias for --limit, not a DNS name or login.
+          ansible_host: 192.168.10.10  # EDIT: MGMT address without /prefix.
+          ansible_user: admin          # EDIT: Agama administrator with sudo.
+          ansible_port: 2222           # Match the host SSH port in OEMDRV.
+          # Match NetworkManager connection IDs, not NIC names like enp1s0.
           jump_dmz_connection: DMZ
           jump_mgmt_connection: MGMT
+          # Change if publishing your own public GHCR image.
           jump_image: ghcr.io/qwasium/jumpstart:stable
