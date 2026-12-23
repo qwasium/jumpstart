@@ -17,7 +17,7 @@ The following are acceptance gates; implementation alone does not close them.
   protected credentials, and no second enrollment on reconciliation.
 - [ ] **Lifecycle**: verify boot without login, tunnel loss/reconnect, update
   timer, image replacement and persistent home, host keys and VPN identity.
-- [ ] **Access**: run the README matrix from independent peers. Confirm
+- [ ] **Access**: run the [access matrix](docs/validation.md#access-matrix) from independent peers. Confirm
   shell, ProxyJump, local/dynamic forwarding, agent forwarding, SCP/SFTP,
   denied remote forwarding, DMZ reachability and no direct SSH exposure.
 

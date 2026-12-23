@@ -16,6 +16,7 @@ changing access policy, account boundaries or the meaning of user inputs.
   subordinate ID range, wipe state, flush other firewall tables or silently
   fall back to a different network.
 - Prefer ansible-core modules and declarative templates. Document new inputs,
-  operational effects and recovery in README.md. Run the static checks there
+  operational effects and recovery in `docs/` and link the guides from README.md.
+  Run the static checks in [docs/validation.md](docs/validation.md)
   and record which integration checks actually ran. Use disposable VMs for
   installation and connectivity tests.
